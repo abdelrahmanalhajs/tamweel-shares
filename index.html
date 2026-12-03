@@ -71,6 +71,8 @@ th{color:var(--mut);font-weight:600;font-size:.8rem}
 .warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;font-size:.85rem;margin:12px 0}
 dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:10px 0}dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-weight:600}
 .ltr{direction:ltr;unicode-bidi:plaintext;text-align:start}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+@media(pointer:coarse){.btn,.btn.sm,.tabs a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 </style>
 </head>
 <body>
@@ -361,7 +363,7 @@ function footer(){
   const src=STATIC?t('footSrcDemo'):(u?t('footSrcLive',u):t('footSrcNone'));
   el.innerHTML=`<div>${t('footDisc')}</div><div style="margin-top:6px;opacity:.85">${src}</div>`;
 }
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=lang==='ar'?'تمويل شيرز':'Tamweel Shares'}
 
 /* ---------- static (no-server) mode ----------
    On a static host such as GitHub Pages there is no /api, so the WHOLE API is emulated on top of localStorage
@@ -717,7 +719,7 @@ function nav(){
    <a href="#/">${t('projects')}</a><a href="#/compare">${t('navCompare')}${cmpGet().length?' ('+cmpGet().length+')':''}</a><a href="#/academy">${t('navAcademy')}</a>${STATIC&&me?`<a href="#/community">${t('navCommunity')}</a>`:''}<a href="#/features">${t('navFeatures')}</a>`+(me?
    `<a href="#/dashboard">${t('dash')}</a>${me.role==='investor'?`<a href="#/market">${t('navMarket')}</a>`:''}${me.role==='owner'?`<a href="#/simulator">${t('navSim')}</a>`:''}${me.role!=='admin'?`<a href="#/account">${t('navAccount')}</a>`:''}${true?`<a href="#/notifications" title="${t('notifH')}">🔔${unread?`<b style="color:#b91c1c"> ${unread}</b>`:''}</a>`:''}<span class="mut">${esc(me.name)} · ${t(me.role)}</span><button class="btn ghost sm" onclick="logout()">${t('logout')}</button>`:
    `<a href="#/login">${t('login')}</a><a class="btn sm" href="#/signup">${t('signup')}</a>`)+
-   `<button class="btn ghost sm" onclick="setLang('${lang==='ar'?'en':'ar'}')">${t('langBtn')}</button>`;
+   `<button class="btn ghost sm" onclick="setLang('${lang==='ar'?'en':'ar'}')" lang="${lang==='ar'?'en':'ar'}" aria-label="${lang==='ar'?'Switch to English':'التبديل إلى العربية'}">${t('langBtn')}</button>`;
 }
 async function logout(){try{await api('POST','/api/logout',{})}catch(e){}me=null;go('#/')}
 
@@ -1161,7 +1163,7 @@ async function vAccount(){
    <label>${t('riskTol')}<select name="rt">${['low','medium','high'].map(r=>opt(r,t('r_'+r),me.riskTolerance)).join('')}</select></label>
    <label>${t('experience')}<select name="ex">${['beginner','intermediate','expert'].map(r=>opt(r,t('ex_'+r),me.experience)).join('')}</select></label><button class="btn">${t('save')}</button></form></div>`:''}
   <div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">${t('secH')}</h3>${me.totp?`<p>${t('secOn')}</p><form class="f" style="max-width:none;grid-template-columns:1fr 1fr auto;align-items:end" onsubmit="return disable2fa(event)">
-   <label>${t('pass')}<input name="pw" type="password" required></label><label>${t('code')}<input name="code" required maxlength="6" class="ltr"></label><button class="btn ghost">${t('secDisable')}</button></form>`:`<div id="tfa"><button class="btn" onclick="setup2fa()">${t('secSetup')}</button></div>`}</div>
+   <label>${t('pass')}<input name="pw" type="password" required class="ltr" autocomplete="current-password"></label><label>${t('code')}<input name="code" required maxlength="6" class="ltr"></label><button class="btn ghost">${t('secDisable')}</button></form>`:`<div id="tfa"><button class="btn" onclick="setup2fa()">${t('secSetup')}</button></div>`}</div>
   <div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">${t('vault')}</h3>${contracts.length?`<table><tr><th>${t('project')}</th><th>${t('type')}</th><th>${t('shares')}</th><th>${t('amount')}</th><th>${t('date')}</th><th></th></tr>${contracts.map(c=>`<tr><td>${esc(c.project)}</td><td>${t(c.kind==='primary'?'cPrimary':'cSecondary')}</td><td>${num(c.shares)}</td><td>${money(c.amount)}</td><td>${fdate(c.created)}</td><td><a href="#/contract/${c.id}">${t('open2')}</a></td></tr>`).join('')}</table>`:`<p class="mut">${t('noContracts')}</p>`}</div>
   ${inv?`<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">${t('exitH')}</h3>${exits.map(e=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span>${esc(e.project)} · ${num(e.shares)} × ${money(e.pricePerShare)}</span><span>${badgeX(e.status)} ${['pending','open'].includes(e.status)?`<button class="btn ghost sm" onclick="cancelExit(${e.id})">${t('cancel')}</button>`:''}</span></div>`).join('')}
    ${dash.holdings.length?`<h4>${t('listShares')}</h4><form class="f" style="max-width:none;grid-template-columns:2fr 1fr 1fr auto;align-items:end" onsubmit="return listExit(event)"><label>${t('project')}<select name="pid">${dash.holdings.map(h=>`<option value="${h.id}">${esc(h.title)} (${num(h.shares)})</option>`).join('')}</select></label>
